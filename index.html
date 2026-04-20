@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Quest! 🎮</title>
+    <style>
+        :root { --pink-dark: #ff1493; --pink-soft: #fff0f5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--pink-soft); 
+            font-family: 'Arial Rounded MT Bold', sans-serif; 
+            overflow-x: hidden;
+            overflow-y: hidden; 
+        }
+
+        /* --- TOMBOL MUTE --- */
+        #mute-btn {
+            position: fixed; top: 20px; right: 20px;
+            width: 40px; height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: none;
+            justify-content: center; align-items: center;
+            z-index: 1100; border: 2px solid var(--pink-dark);
+            cursor: pointer; font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* --- SCREEN 1: START --- */
+        #start-screen {
+            position: fixed; inset: 0; background: var(--pink-soft);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+
+        /* --- SCREEN 2: GAME --- */
+        #game-screen {
+            position: fixed; inset: 0; background: white;
+            display: none; z-index: 900;
+        }
+        #score-board {
+            position: absolute; top: 30px; width: 100%; text-align: center;
+            font-size: 1.2rem; color: var(--pink-dark); z-index: 901;
+            background: rgba(255, 255, 255, 0.8); padding: 10px 0;
+        }
+        .target-face {
+            position: absolute; width: 100px; height: 100px;
+            border-radius: 50%; border: 4px solid var(--pink-dark);
+            object-fit: cover; cursor: pointer; z-index: 905;
+            animation: jump 0.6s infinite alternate ease-in-out;
+        }
+        @keyframes jump { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+        /* --- SCREEN 3: KONTEN UTAMA --- */
+        #main-content { display: none; }
+        
+        #collage-section {
+            position: relative; width: 100vw; height: 100vh;
+            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+            gap: 2px; background: white;
+        }
+        .photo-box { width: 100%; height: 100%; overflow: hidden; opacity: 0; transform: scale(1.1); transition: 1s ease; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-box.show { opacity: 1; transform: scale(1); }
+        .photo-box.dimmed { opacity: 0.4 !important; filter: blur(3px) brightness(0.6); }
+
+        #overlay-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; text-align: center; z-index: 50; opacity: 0; transition: 1.5s;
+        }
+        #overlay-text.show { opacity: 1; }
+        #overlay-text h1 { font-size: 3.5rem; color: white; text-shadow: 0 0 20px var(--pink-dark); }
+
+        /* --- SECTION VIDEO --- */
+        #video-section { padding: 60px 20px; background: white; text-align: center; opacity: 0; transition: 1.5s; }
+        .video-container { width: 100%; max-width: 500px; margin: 20px auto; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); background: #000; }
+        video { width: 100%; display: block; }
+
+        /* Keterangan di bawah video */
+        .video-caption {
+            max-width: 500px;
+            margin: 0 auto 30px auto;
+            color: #555;
+            font-style: italic;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        /* --- SCREEN 4: HALAMAN UCAPAN --- */
+        #message-page {
+            display: none; padding: 40px 20px; text-align: center;
+            min-height: 100vh; background: var(--pink-soft); animation: fadeIn 1s ease;
+        }
+        .message-card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); margin-top: 10px; }
+        .img-ucapan { width: 100%; max-width: 300px; height: auto; border-radius: 15px; margin-bottom: 20px; border: 5px solid var(--pink-soft); }
+        .message-card p { line-height: 1.8; color: #444; font-size: 1.1rem; text-align: left; }
+
+        .btn-pink {
+            padding: 15px 35px; font-size: 1rem; font-weight: bold;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            color: white; border: none; border-radius: 50px; cursor: pointer;
+            margin-top: 20px; box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="musik.mp3" type="audio/mpeg"></audio>
+
+    <div id="mute-btn" onclick="toggleMute()">🔊</div>
+
+    <div id="start-screen">
+        <h2 style="color: var(--pink-dark); margin-bottom: 20px; text-align: center; padding: 0 20px;">sopy ulang taun,enya?</h2>
+        <button class="btn-pink" onclick="goToGame()">klik dulu dong</button>
+    </div>
+
+    <div id="game-screen">
+        <div id="score-board">Tangkap muka kamu: <span id="score">0</span> / 3</div>
+        <img src="game.png" id="face-target" class="target-face" onclick="catchFace()">
+    </div>
+
+    <div id="main-content">
+        <section id="collage-section">
+            <div class="photo-box" id="f1"><img src="foto1.jpeg"></div>
+            <div class="photo-box" id="f2"><img src="foto2.jpeg"></div>
+            <div class="photo-box" id="f3"><img src="foto3.jpeg"></div>
+            <div class="photo-box" id="f4"><img src="foto4.jpeg"></div>
+            <div id="overlay-text"><h1>HBD </h1><p style="color: white; font-weight: bold;"> 22 ya? ups tua nyaa</p></div>
+        </section>
+
+        <section id="video-section">
+            <h2 style="color: var(--pink-dark); margin-bottom: 10px;">ah aalitan we cees </h2>
+            
+            <div class="video-container">
+                <video controls id="myVideo"><source src="video.mp4" type="video/mp4"></video>
+            </div>
+
+            <div class="video-caption">
+                <p>"video seadanya we ya meh jiga batur,favorit sih nu di indiana camp nya"</p>
+            </div>
+
+            <button class="btn-pink" onclick="goToMessage()">cek dulu bu guru</button>
+        </section>
+    </div>
+
+    <div id="message-page">
+        <h2 style="color: var(--pink-dark); margin-bottom: 15px;">Happy Birthday!</h2>
+        <div class="message-card">
+            <img src="ucapan.jpeg" class="img-ucapan" alt="Special Photo">
+            <p>
+                <b>Hai bu guruu,</b><br><br>
+                wilujeung tepang taun yah,doa nya biar jadi rahasia aku dan tuhan.
+                                Beli paku di toko Bang Amat,
+                                Pakunya dipake buat benerin kantin.
+                                Wajah kamu emang paling memikat,
+                                Apalagi kalau aku dijajanin!.<br><br>
+                I'm so proud of you! Enjoy your day! 💖
+            </p>
+        </div>
+        <button class="btn-pink" onclick="goBackMain()">⬅️ Kembali</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let isMuted = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const myVideo = document.getElementById('myVideo');
+        const muteBtn = document.getElementById('mute-btn');
+
+        function goToGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            muteBtn.style.display = 'flex';
+            moveFace();
+        }
+
+        function moveFace() {
+            const face = document.getElementById('face-target');
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 150) + 80;
+            face.style.left = x + 'px';
+            face.style.top = y + 'px';
+        }
+
+        function catchFace() {
+            score++;
+            document.getElementById('score').innerText = score;
+            if (score >= 3) { startSurprise(); } 
+            else { moveFace(); }
+        }
+
+        function startSurprise() {
+            bgMusic.play();
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            document.body.style.overflowY = 'auto'; 
+            
+            const ids = ['f1', 'f2', 'f3', 'f4'];
+            ids.forEach((id, index) => {
+                setTimeout(() => {
+                    document.getElementById(id).classList.add('show');
+                    if (index === ids.length - 1) {
+                        setTimeout(() => {
+                            document.querySelectorAll('.photo-box').forEach(box => box.classList.add('dimmed'));
+                            document.getElementById('overlay-text').classList.add('show');
+                            document.getElementById('video-section').style.opacity = '1';
+                        }, 1000);
+                    }
+                }, 800 * (index + 1));
+            });
+        }
+
+        function toggleMute() {
+            if (isMuted) {
+                bgMusic.muted = false;
+                muteBtn.innerText = '🔊';
+                isMuted = false;
+            } else {
+                bgMusic.muted = true;
+                muteBtn.innerText = '🔇';
+                isMuted = true;
+            }
+        }
+
+        function goToMessage() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('message-page').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        function goBackMain() {
+            document.getElementById('message-page').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        myVideo.onplay = () => { if(!isMuted) bgMusic.volume = 0.1; };
+        myVideo.onpause = () => { if(!isMuted) bgMusic.volume = 1.0; };
+        myVideo.onended = () => { if(!isMuted) bgMusic.volume = 1.0; };
+    </script>
+</body>
+</html>
